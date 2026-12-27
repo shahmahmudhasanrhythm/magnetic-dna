@@ -1,0 +1,3 @@
+src/spin_copy
+__pycache__/
+*.ppm
