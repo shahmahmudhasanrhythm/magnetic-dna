@@ -1,11 +1,12 @@
 import subprocess,os,re,sys,time
 from concurrent.futures import ThreadPoolExecutor
 HERE=os.path.dirname(os.path.abspath(__file__))
-def run(word='+',phases=(),holes=(),parents=(),out='',**p):
+def run(word='+',phases=(),holes=(),parents=(),out='',wires=(),cur=(),lcur=(),**p):
     p={k:v for k,v in p.items() if v is not None};s=f'word {word}\n'+''.join(f'{k} {v}\n' for k,v in p.items())+(f'out {out}\n' if out else '')
     s+=''.join('hole %g %g %g\n'%tuple(h) for h in holes)+''.join('parent %g %g\n'%tuple(h) for h in parents)
+    s+=''.join('wire %g %g %g\n'%tuple(h) for h in wires)+(f'cur {len(cur)} '+' '.join(map(str,cur))+'\n' if cur else '')+(f'lcur {len(lcur)} '+' '.join(map(str,lcur))+'\n' if lcur else '')
     for ramp,hold,T,g in phases: s+=f'phase {ramp} {hold} {T} {len(g)} '+' '.join('%g %g %g %g %g'%tuple(x) for x in g)+'\n'
-    o=subprocess.run([HERE+'/stack'],input=s,capture_output=True,text=True).stdout; return parse(o)
+    o=subprocess.run([HERE+'/'+'stack'],input=s,capture_output=True,text=True).stdout; return parse(o)
 def parse(o):
     R={};tag=None
     for l in o.splitlines():
