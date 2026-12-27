@@ -1,112 +1,110 @@
-# Magnetic DNA: Could Electrons Evolve?
+# Copying handedness words in stacked magnetic bubbles
 
-Shah Mahmud Hasan Rhythm, Westlake University, 27 December 2026
+Shah Mahmud Hasan Rhythm, Westlake University, December 2026
 
-## Summary
+> **Correction.** The first version of this repository reported 62 of 64 correct copies for single whirls and 94 of 96 letters for eight-letter words. Those runs used a mesh that was too coarse. When the single-whirl test was repeated on a finer mesh, the copying failed. The old numbers are withdrawn. This version uses a different method, tested on two meshes and, for one word, in a second program.
 
-Evolution needs something that can be copied, with its details inherited. On Earth that job is done by molecules. This report asks whether patterns of electron spins could do it too.
+## The question
 
-The proposal is a stack of thin magnetic layers with one magnetic whirl in each layer. Every whirl turns counterclockwise (`+`) or clockwise (`-`), so the stack spells a word. When the stack is stretched and cut in two, each half keeps part of the parent's wall and should therefore inherit the whole word.
+In a thin magnetic layer, a small round domain (a bubble) is surrounded by a wall. The electron spins in that wall can run counterclockwise (`+`) or clockwise (`-`). If the material has no built-in preference, both cost the same energy. Stack several layers and the bubble spells a word, such as `+-+`.
 
-A simplified simulation supports this copying step. Single whirls passed on their turning direction to 62 of 64 daughters. In stacks of eight layers, 94 of 96 letters were copied correctly. When the same whirls were split with abrupt pulses, inheritance was lost. Whether such words can evolve is still an open question, and the report ends with an experiment that could answer it.
+Can that word be copied by dividing the bubble in two?
 
-## 1. The idea
+There is an old reason to doubt it. Every bubble has a winding number, and when a bubble splits, the winding numbers of the two halves add up to that of the parent [1]. A parent with winding 1 should give one good half and one damaged half.
 
-A skyrmion is a small whirl of electron spins inside a magnet. The spins in its centre point down, the spins outside point up, and in between lies a wall where they lie flat and circle the centre. In magnets without built-in handedness, the two circling directions have the same energy [1]. A whirl can therefore store one letter.
+## Method
 
-Stack *n* layers and there are $2^n$ possible words. DNA is copied by an enzyme that reads one base at a time. Here nothing has to read the word. The wall that carries each letter is stretched and divided, and all layers divide together.
+I solve the Landau-Lifshitz-Gilbert equation for a stack of layers with exchange, easy-axis anisotropy, an applied field, thermal noise and the full stray field between layers. There is no Dzyaloshinskii-Moriya interaction. The standard stack has five layers. The top and bottom layers always lose their handedness, because the stray field turns their walls inward or outward, so the three inner layers carry the word.
 
-## 2. The model
+A copy has three steps. A window of lowered field widens and pulls the bubble long. A raised field across the middle cuts it while both halves are held. The local fields are then removed. A letter counts as correct if its wall is at least 80% in the right sense and that half has winding number 1.
 
-The simulation follows classical spins **n** of unit length on a square grid, using the Landau-Lifshitz-Gilbert equation with thermal noise. In units of the exchange energy *J*, the energy contains:
+Read with garnet-like values (130 kA/m, 3.7 pJ/m), one mesh cell is about 10 nm, a layer is about 61 nm thick, the hole is about 61 nm wide and one slow copy takes about 32 ns.
 
-- exchange between neighbouring spins in a layer, with strength 1
-- an easy axis perpendicular to the layer, *K* = 0.25
-- the magnetic field of the layer itself, calculated for a film 20 cells thick, with strength *D* = 0.3
-- an applied field, 0.09 at rest
-- a weak exchange coupling $J_z$ between neighbouring layers
+## Result 1: a small hole makes copying possible
 
-There is no term that favours either turning direction. Each layer has 144 × 64 cells with periodic edges. The damping is 0.5, the temperature is 0.1 unless stated otherwise, and the time step is 0.1.
+![Copying with and without a hole](figures/copying.png)
 
-**Copying.** A whirl is prepared and relaxed. A field of −0.03 over a long rectangle stretches it, then a field of 0.3 over a narrow strip in the middle cuts it. Both are switched on and off smoothly over 200 time units. The daughters rest, cool, and are read.
+*The word `+-+`. Colour shows the direction of the wall spins, black is the bubble, grey is the hole.*
 
-**Reading.** The turning direction is measured on a scale from −1 (perfectly clockwise) to +1 (perfectly counterclockwise). Values beyond ±0.6 count as a letter. Anything in between is recorded as unclear and counted as a failed copy.
+In a plain film the bubble stretches, narrows and springs back. If the cut is made over a small hole, the wall can end on the edge of the hole, where winding is not conserved. Each half then closes on its own and keeps its direction.
 
-## 3. Results
-
-![Copying a counterclockwise and a clockwise whirl with identical pulses. Colour shows the direction of the spins around the wall.](figures/copying.png)
-
-### 3.1 Single whirls
-
-| Test | Correct | Wrong | Unclear |
+| Test | Runs | Divided | Letters right |
 |---|---|---|---|
-| Smooth pulses, temperature 0.1 | 62 of 64 | 1 | 1 |
-| Smooth pulses, temperature 0.3 | 31 of 32 | 0 | 1 |
-| Smooth pulses, time step halved | 16 of 16 | 0 | 0 |
-| Abrupt pulses (control) | 17 of 32 | 6 | 9 |
+| All 8 words, 3 noise seeds each | 24 | 24 | 144 of 144 |
+| `+-+` at other speeds in the working range, hole radius 2, triple noise | 17 | 17 | 102 of 102 |
+| Mesh twice as fine, 4 words | 4 | 4 | 24 of 24 |
+| Ten times room-temperature noise | 3 | 3 | 16 of 18 |
+| Hole radius 0 or 1 cell | 4 | 0 | none |
+| Hole radius 4 to 6 cells | 6 | 0 | end layers fail to divide or vanish |
 
-Half the parents turned each way, and both kinds received the same pulses. The daughters followed the parent, so the result does not come from the pulses alone.
+Copies can be copied again: all four second-generation bubbles of `+-+` read `+-+`.
 
-The control matters. It uses stronger pulses and switches them on and off almost instantly. The whirls still split, but the turning direction is no longer inherited reliably. The errors were also uneven: clockwise parents often gave counterclockwise daughters, and the reverse did not happen in 16 daughters. I do not have a tested explanation for that.
+One copy of `+-+` was repeated in magnum.np [2], a separate published program, in full 3D with three cells through each layer. The bubble divided over the hole and both halves kept the word. That run had no thermal noise, and the no-hole case was not repeated there.
 
-### 3.2 Eight-letter words
+## Result 2: a word equals its reverse complement
 
-| Layer coupling $J_z$ | Letters correct | Perfect daughters | Letters unlike every neighbour | All other letters |
-|---|---|---|---|---|
-| 0.001 | 94 of 96 | 10 of 12 | 62 of 64 | 32 of 32 |
-| 0.005 | 43 of 48 | 2 of 6 | 27 of 32 | 16 of 16 |
-| 0.02 | 29 of 48 | 0 of 6 | 15 of 32 | 14 of 16 |
+Reflect the stack in the plane of the film. Every `+` becomes `-`, and the order of the layers is reversed. Nothing in the equations changes. So whatever happens to `++-` also happens to `+--`, the same relation that links the two strands of DNA. This is exact for a symmetric stack without Dzyaloshinskii-Moriya interaction.
 
-With nearly independent layers, whole words are copied. As the coupling grows, a letter that disagrees with its neighbours tends to be overwritten by them. A real stack would need non-magnetic spacers thick enough to keep the layers almost independent.
+The program does not have the rule built in. I measured the longest field pulse each word survives, and all four pairs gave identical values.
 
-This failure is also useful. It shows that the content of a word can change how well it is copied, which is one ingredient natural selection needs.
+| Pair | Longest pulse survived (time units) |
+|---|---|
+| `+++` and `---` | 30.5 and 30.5 |
+| `++-` and `+--` | 44.5 and 44.5 |
+| `+-+` and `-+-` | 41.4 and 41.4 |
+| `-++` and `--+` | 39.8 and 39.8 |
 
-### 3.3 How long, and how fast?
+These numbers are only for comparing pairs. They change with how the bubble is prepared.
 
-Eigen showed that copying errors limit the length of a message that selection can maintain [2]. A common estimate is *n* < ln(*s*) / *u*, where *u* is the error per letter and *s* is how much faster the best word copies than the rest. With *u* = 3% and *s* = 2, words of about 20 letters could survive, which is roughly a million different words.
+## Result 3: copying errors follow a rule
 
-One copy takes 1,800 time units. For a film with a saturation magnetisation of 0.5 T, that is about 6 nanoseconds. If the exchange length is 5 to 10 nm, the parent whirl is about 80 to 160 nm across.
+A moving wall tilts its spins, and the direction of the tilt depends on whether it moves out or in. The stray field of the end layers tilts them too, in opposite directions at the bottom and the top. Where both push the same way, the letter breaks first. So fast pulling should damage `+` at the bottom and `-` at the top, and fast cutting should damage the opposite letters. That is what happens, for all eight words when pulling and for 15 of 16 halves when cutting. Six cases repeated on the finer mesh agree.
 
-## 4. What this does not show
+![Which letters are damaged](figures/letter_rule.png)
 
-- **It is not an experiment.** The model is classical and simplified. It ignores the magnetic forces between layers, defects in the material, and the shape of real pulses.
-- **It does not show evolution.** Copying, inheritance and errors appear in the simulation. Selection has not been tested.
-- **The copying is driven from outside.** Shaped field pulses do the work here. In real films, a uniform field can already break one stripe into several whirls [3], but whether the turning direction survives that process is not known to me.
-- **The samples are small.** The word tests use six different words at the weakest coupling and three at each of the others.
-- **It has not been peer reviewed.** No physicist has checked the model or the results yet.
+*Letters run from the bottom coding layer to the top one. × marks a damaged letter.*
 
-## 5. The experiment that would decide it
+A letter damaged by fast pulling can become a new letter. At the next slow copy, one half gets a clean but opposite letter and the other stays damaged:
 
-1. Prepare the same mixture of words in two films.
-2. Give each film its own rhythm of field pulses, with a background field that destroys the weaker whirls.
-3. Repeat for many rounds, then swap the rhythms.
-4. In a third film, scramble the turning directions after every round. Abrupt pulses may be able to do this.
+| Parent | After a fast pull | After the next slow copy |
+|---|---|---|
+| `+++` | `×++` | `-++` and `×++` |
+| `+-+` | `×-+` | `--+` and `×-+` |
+| `++-` | `++×` | `+++` and `++×` |
 
-If each population does better under the rhythm it came from, and the scrambled film shows no such advantage, the words have adapted. If the scrambled film does just as well, the idea is wrong.
+## What is new here, and what is not
 
-The words could be read with circularly polarised X-rays, which have already been used to detect turning directions in magnetic multilayers [4].
+Known before: making two skyrmions from one [3, 4], the change of winding at an edge [3], bits stored in walls and read by cutting a stripe domain [5], handedness that differs from layer to layer and its use as data [6], layers whose walls break down separately [7, 8], and magnetic objects that replicate with heredity [9].
 
-## 6. What is already known, and what may be new
+I found no earlier report of the following:
 
-- The turning direction of a whirl has been proposed as a one-bit memory [1].
-- Whirls whose turning direction differs between layers have been observed [4].
-- A quantum computing proposal uses the turning direction in each layer of a stack as one quantum bit [5].
-- Whirls have been seen to split [6], and the division of larger composite whirls has been simulated for data storage [7].
-- Self-replicating life without ordinary chemistry has been proposed inside stars, built from cosmic strings [8].
+- a handedness word, different in each layer, passed to both halves of a dividing bubble
+- a small hole under the cut as the thing that makes this work without built-in handedness
+- the letter rule for copying errors, and its reversal between fast pulling and fast cutting
+- a damaged letter turning into an opposite letter that is then inherited
 
-A search of papers and patents in English and Chinese in December 2026 found no earlier proposal that copies a word of turning directions by splitting a stack, or that treats such a word as something that could evolve. A search cannot prove that none exists, and corrections are welcome.
+The reverse-complement rule follows from a standard mirror symmetry. The search cannot rule out overlap in the bubble-memory literature of the 1970s and 1980s, much of which I could not read.
 
-## 7. Reproducing the results
+## Limits
 
-The README lists the commands. Each run has a fixed random seed, and every row in `results/` records its settings. Results may differ slightly on other processors, because rounding affects simulations with noise.
+- **This is not evolution.** There is inheritance and mutation. I did not find a form of selection that held up: who survives a field pulse changed when the bubble's area changed by about 1%.
+- **Damping.** Stacks copy well at damping 0.5 and fail with the standard protocol at 0.2 and below. A single layer copies both letters correctly at 0.1.
+- **Length.** Three letters is the safe claim. Five letters worked at only one of the settings tried.
+- **Ideal material.** No defects, identical layers and a perfectly placed hole.
+- **Simulation only.** Nothing here has been measured in a real film.
+
+## How to test it
+
+One layer is enough for a first experiment. Pattern small holes in a bubble film, divide one bubble over a hole and another over plain film, and read the wall direction of both halves with Lorentz electron microscopy. The prediction is two halves with the same direction over the hole, and one bubble springing back without it.
 
 ## References
 
-1. X. Zhang, J. Xia, Y. Zhou, X. Liu, H. Zhang, M. Ezawa. Skyrmion dynamics in a frustrated ferromagnetic film and current-induced helicity locking-unlocking transition. *Nature Communications* 8, 1717 (2017).
-2. M. Eigen. Selforganization of matter and the evolution of biological macromolecules. *Naturwissenschaften* 58, 465–523 (1971).
-3. A. K. C. Tan, J. Lourembam, X. Chen, P. Ho, H. K. Tan, A. Soumyanarayanan. Skyrmion generation from irreversible fission of stripes in chiral multilayer films. *Physical Review Materials* 4, 114419 (2020). arXiv:2101.12696.
-4. W. Legrand et al. Hybrid chiral domain walls and skyrmions in magnetic multilayers. *Science Advances* 4, eaat0415 (2018).
-5. J. Xia, X. Zhang, X. Liu, Y. Zhou, M. Ezawa. Universal quantum computation based on nanoscale skyrmion helicity qubits in frustrated magnets. *Physical Review Letters* 130, 106701 (2023). arXiv:2204.04589.
-6. T. Kim et al. Mechanisms of skyrmion and skyrmion crystal formation from the conical phase. *Nano Letters* (2020). doi:10.1021/acs.nanolett.0c00080.
-7. C. Kind, D. Foster. Skyrmionic division. arXiv:2207.07337 (2022).
-8. L. A. Anchordoqui, E. M. Chudnovsky. Can self-replicating species flourish in the interior of a star? *Letters in High Energy Physics* 2020, 166 (2020).
+1. O. Voegeli, US Patent 4001794 (1977). <https://patents.google.com/patent/US4001794A>
+2. magnum.np 2.3.0. <https://gitlab.com/magnum.np/magnum.np>
+3. X. Zhang, M. Ezawa, Y. Zhou, *Magnetic skyrmion logic gates: conversion, duplication and merging of skyrmions* (2015). <https://arxiv.org/abs/1410.3086>
+4. *Skyrmion elongation, duplication and rotation by spin-transfer torque under spatially varying spin current* (2021). <https://arxiv.org/abs/2103.15094>
+5. *Vertical Bloch line memory*, US Patent 5436861. <https://patents.google.com/patent/US5436861A/en>
+6. A. S. Savchenko, V. M. Kuchkin, F. N. Rybakov, N. S. Kiselev, *Magnetic bubbles with alternating chirality in domain walls*, Front. Phys. 11 (2023). <https://doi.org/10.3389/fphy.2023.1223609>
+7. *Multiple Walker breakdowns in magnetic multilayers*, Sci. Rep. (2022). <https://www.nature.com/articles/s41598-022-06275-8>
+8. *Walker breakdown with a twist: dynamics of multilayer domain walls and skyrmions driven by spin-orbit torque* (2019). <https://arxiv.org/abs/1910.07168>
+9. N. Virgo and co-workers, *Evolvable physical self-replicators*, Artificial Life 18 (2012). <https://direct.mit.edu/artl/article/18/2/129/2705/Evolvable-Physical-Self-Replicators>
